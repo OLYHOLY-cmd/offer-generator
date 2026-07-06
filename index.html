@@ -58,6 +58,7 @@
   .logo-preview{
     width:56px;height:56px; border:1px dashed var(--ui-border); border-radius:8px;
     display:flex;align-items:center;justify-content:center; overflow:hidden; background:#fafbfe; flex-shrink:0;
+    cursor:pointer; transition:.15s;
   }
   .logo-preview img{max-width:100%;max-height:100%;}
   .logo-preview span{font-size:10px;color:var(--ui-muted); text-align:center;}
@@ -92,7 +93,6 @@
     border-color:var(--brand-primary);
     background:#eef1ff;
   }
-  .logo-preview{ transition:.15s; cursor:pointer; }
 
   /* --- Переключатель шаблонов --- */
   .template-row{ display:flex; gap:8px; margin-top:8px; }
@@ -124,7 +124,6 @@
   }
   #offer-doc.tpl-premium .doc-header .brand-block{ flex-direction:column; margin-bottom:10px; }
   #offer-doc.tpl-premium .doc-header .brand-logo{ width:64px; height:64px; margin-bottom:8px; }
-  #offer-doc.tpl-premium .doc-label{ text-align:center; margin-top:10px; }
   #offer-doc.tpl-premium .doc-greeting{
     font-family:Georgia,'Times New Roman',serif; font-size:28px; text-align:center;
   }
@@ -155,11 +154,6 @@
   .doc-header .brand-logo img{width:100%;height:100%;object-fit:contain;}
   .doc-header .brand-name{ font-size:20px; font-weight:700; }
   .doc-header .brand-tag{ font-size:12px; opacity:.85; }
-  .doc-header .doc-label{ text-align:right; font-size:12px; opacity:.9; }
-  .doc-header .doc-label .badge{
-    display:inline-block; margin-top:6px; padding:5px 12px; background:var(--brand-accent);
-    color:#1b2038; font-weight:700; border-radius:20px; font-size:12px;
-  }
   .doc-body{ padding:38px 48px 44px; }
   .doc-greeting{ font-size:22px; font-weight:700; margin:0 0 6px; color:var(--ui-text); }
   .doc-role{ font-size:14px; color:var(--brand-primary); font-weight:600; margin-bottom:22px; }
@@ -208,7 +202,7 @@
 
     <div class="section">
       <div class="section-title">Шаблон оффера</div>
-      <div class="template-row" id="templateRow">
+      <div class="template-row">
         <div class="template-option active" data-tpl="classic" onclick="selectTemplate('classic')">Классический</div>
         <div class="template-option" data-tpl="compact" onclick="selectTemplate('compact')">Компактный</div>
         <div class="template-option" data-tpl="premium" onclick="selectTemplate('premium')">Премиум</div>
@@ -333,7 +327,7 @@
 
   <div class="preview-wrap">
     <div id="offer-doc">
-      <div class="doc-header" id="docHeader">
+      <div class="doc-header">
         <div class="brand-block">
           <div class="brand-logo" id="docLogo">🏢</div>
           <div>
