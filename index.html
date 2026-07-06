@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Генератор брендированных офферов</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <style>
   :root{
     --brand-primary:#3b5bfd;
@@ -257,7 +258,7 @@
     </div>
 
     <div class="actions">
-      <button class="btn btn-primary" onclick="window.print()">🖨️ Сохранить как PDF / Печать</button>
+      <button class="btn btn-primary" id="pdfBtn" onclick="downloadPDF()">📄 Скачать PDF</button>
       <button class="btn btn-full" onclick="downloadHTML()">💾 Скачать как HTML</button>
     </div>
   </div>
@@ -424,6 +425,34 @@ function downloadHTML(){
   a.download = `offer_${name}.html`;
   a.click();
   URL.revokeObjectURL(url);
+}
+
+function downloadPDF(){
+  const btn = document.getElementById('pdfBtn');
+  const originalText = btn.textContent;
+  btn.textContent = '⏳ Генерация PDF...';
+  btn.disabled = true;
+
+  const el = document.getElementById('offer-doc');
+  const name = (document.getElementById('empName').value || 'offer').trim().replace(/\s+/g,'_');
+
+  const opt = {
+    margin: 0,
+    filename: `offer_${name}.pdf`,
+    image: { type: 'jpeg', quality: 0.98 },
+    html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' },
+    jsPDF: { unit: 'px', format: [el.offsetWidth, el.scrollHeight], orientation: 'portrait' }
+  };
+
+  html2pdf().set(opt).from(el).save().then(()=>{
+    btn.textContent = originalText;
+    btn.disabled = false;
+  }).catch((err)=>{
+    console.error(err);
+    alert('Не удалось сгенерировать PDF. Попробуйте ещё раз.');
+    btn.textContent = originalText;
+    btn.disabled = false;
+  });
 }
 
 (function(){
