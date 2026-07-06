@@ -7,8 +7,8 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <style>
   :root{
-    --brand-primary:#3b5bfd;
-    --brand-secondary:#1b2559;
+    --brand-primary:#9b51e0;
+    --brand-secondary:#2b1245;
     --brand-accent:#ffb020;
     --ui-bg:#f4f5fa;
     --ui-panel:#ffffff;
@@ -236,11 +236,11 @@
 
       <div class="color-row">
         <label>Основной цвет</label>
-        <input type="color" id="colorPrimary" value="#3b5bfd" oninput="update()">
+        <input type="color" id="colorPrimary" value="#9b51e0" oninput="update()">
       </div>
       <div class="color-row">
         <label>Дополнительный цвет</label>
-        <input type="color" id="colorSecondary" value="#1b2559" oninput="update()">
+        <input type="color" id="colorSecondary" value="#2b1245" oninput="update()">
       </div>
       <div class="color-row">
         <label>Акцентный цвет (бейдж)</label>
@@ -295,8 +295,6 @@
           <input type="text" id="probation" value="3 месяца" oninput="update()">
         </div>
       </div>
-      <label>Действителен до</label>
-      <input type="date" id="validUntil" oninput="update()">
     </div>
 
     <div class="section">
@@ -342,10 +340,6 @@
             <div class="brand-name" id="outCompanyName">Acme Corp</div>
             <div class="brand-tag" id="outCompanyTag">Building the future, together</div>
           </div>
-        </div>
-        <div class="doc-label">
-          Персональное предложение<br>
-          <span class="badge" id="outValidUntil">до 01.01.2026</span>
         </div>
       </div>
 
@@ -507,7 +501,6 @@ function update(){
   document.getElementById('outStartDate').textContent = fmtDate(document.getElementById('startDate').value);
   document.getElementById('outWorkFormat').textContent = document.getElementById('workFormat').value || '—';
   document.getElementById('outProbation').textContent = document.getElementById('probation').value || '—';
-  document.getElementById('outValidUntil').textContent = 'до ' + fmtDate(document.getElementById('validUntil').value);
 
   const perksLines = document.getElementById('perksText').value.split('\n').map(s=>s.trim()).filter(Boolean);
   document.getElementById('outPerks').innerHTML = perksLines.map(p=>`<li>${escapeHtml(p)}</li>`).join('');
@@ -599,9 +592,7 @@ function downloadPDF(){
 (function(){
   const today = new Date();
   const start = new Date(today.getTime() + 14*24*3600*1000);
-  const valid = new Date(today.getTime() + 10*24*3600*1000);
   document.getElementById('startDate').value = start.toISOString().slice(0,10);
-  document.getElementById('validUntil').value = valid.toISOString().slice(0,10);
   update();
 })();
 </script>
