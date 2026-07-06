@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Генератор брендированных офферов</title>
+<style>
+  :root{
+    --brand-primary:#3b5bfd;
+    --brand-secondary:#1b2559;
+    --brand-accent:#ffb020;
+    --ui-bg:#f4f5fa;
+    --ui-panel:#ffffff;
+    --ui-border:#e2e4ee;
+    --ui-text:#1b2038;
+    --ui-muted:#767c96;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Segoe UI', Roboto, Arial, sans-serif;
+    background:var(--ui-bg);
+    color:var(--ui-text);
+  }
+  .app{
+    display:grid;
+    grid-template-columns:380px 1fr;
+    min-height:100vh;
+  }
+  .editor{
+    background:var(--ui-panel);
+    border-right:1px solid var(--ui-border);
+    padding:24px;
+    overflow-y:auto;
+    max-height:100vh;
+  }
+  .editor h1{ font-size:19px; margin:0 0 4px; }
+  .editor .subtitle{ font-size:13px; color:var(--ui-muted); margin:0 0 24px; }
+  .section{ margin-bottom:22px; padding-bottom:18px; border-bottom:1px solid var(--ui-border); }
+  .section:last-of-type{border-bottom:none;}
+  .section-title{
+    font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.06em;
+    color:var(--ui-muted); margin-bottom:12px; display:flex; align-items:center; gap:6px;
+  }
+  label{ display:block; font-size:13px; font-weight:600; margin:10px 0 5px; }
+  input[type=text], input[type=number], input[type=date], textarea, select{
+    width:100%; padding:9px 10px; border:1px solid var(--ui-border); border-radius:8px;
+    font-size:13px; font-family:inherit; background:#fafbfe; color:var(--ui-text);
+  }
+  textarea{resize:vertical; min-height:70px;}
+  input:focus, textarea:focus, select:focus{ outline:none; border-color:var(--brand-primary); background:#fff; }
+  .row2{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .color-row{ display:flex; align-items:center; gap:10px; margin:8px 0; }
+  .color-row label{margin:0; flex:1;}
+  .color-row input[type=color]{ width:38px;height:32px;padding:0;border:1px solid var(--ui-border);border-radius:6px;cursor:pointer;background:none; }
+  .logo-upload{ display:flex; align-items:center; gap:10px; }
+  .logo-preview{
+    width:56px;height:56px; border:1px dashed var(--ui-border); border-radius:8px;
+    display:flex;align-items:center;justify-content:center; overflow:hidden; background:#fafbfe; flex-shrink:0;
+  }
+  .logo-preview img{max-width:100%;max-height:100%;}
+  .logo-preview span{font-size:10px;color:var(--ui-muted); text-align:center;}
+  .btn{
+    display:inline-flex; align-items:center; gap:6px; padding:9px 14px; border-radius:8px;
+    border:1px solid var(--ui-border); background:#fff; font-size:13px; font-weight:600;
+    cursor:pointer; color:var(--ui-text); transition:.15s;
+  }
+  .btn:hover{border-color:var(--brand-primary); color:var(--brand-primary);}
+  .btn-primary{
+    background:var(--brand-primary); border-color:var(--brand-primary); color:#fff;
+    width:100%; justify-content:center; padding:12px; font-size:14px;
+  }
+  .btn-primary:hover{opacity:.9; color:#fff;}
+  .btn-full{width:100%; justify-content:center;}
+  .actions{ display:flex; flex-direction:column; gap:10px; margin-top:6px; }
+  .preset-row{ display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+  .preset{ width:28px;height:28px; border-radius:50%; border:2px solid #fff; box-shadow:0 0 0 1px var(--ui-border); cursor:pointer; }
+  .preset:hover{box-shadow:0 0 0 2px var(--brand-primary);}
+  .hint{ font-size:11.5px; color:var(--ui-muted); margin-top:6px; line-height:1.4; }
+
+  .preview-wrap{
+    padding:36px; display:flex; justify-content:center; align-items:flex-start;
+    overflow-y:auto; max-height:100vh;
+  }
+  #offer-doc{
+    width:760px; min-height:1000px; background:#fff; box-shadow:0 10px 40px rgba(20,25,60,.12);
+    border-radius:10px; overflow:hidden; font-family:'Segoe UI', Roboto, Arial, sans-serif;
+  }
+  .doc-header{
+    padding:34px 48px 26px;
+    background:linear-gradient(135deg, var(--brand-secondary), var(--brand-primary));
+    color:#fff; display:flex; align-items:center; justify-content:space-between; gap:20px;
+  }
+  .doc-header .brand-block{ display:flex; align-items:center; gap:14px; }
+  .doc-header .brand-logo{
+    width:52px;height:52px; border-radius:10px; background:rgba(255,255,255,.15);
+    display:flex;align-items:center;justify-content:center; overflow:hidden; flex-shrink:0;
+  }
+  .doc-header .brand-logo img{width:100%;height:100%;object-fit:contain;}
+  .doc-header .brand-name{ font-size:20px; font-weight:700; }
+  .doc-header .brand-tag{ font-size:12px; opacity:.85; }
+  .doc-header .doc-label{ text-align:right; font-size:12px; opacity:.9; }
+  .doc-header .doc-label .badge{
+    display:inline-block; margin-top:6px; padding:5px 12px; background:var(--brand-accent);
+    color:#1b2038; font-weight:700; border-radius:20px; font-size:12px;
+  }
+  .doc-body{ padding:38px 48px 44px; }
+  .doc-greeting{ font-size:22px; font-weight:700; margin:0 0 6px; color:var(--ui-text); }
+  .doc-role{ font-size:14px; color:var(--brand-primary); font-weight:600; margin-bottom:22px; }
+  .doc-text p{ font-size:14px; line-height:1.7; color:#33395a; margin:0 0 14px; white-space:pre-wrap; }
+  .detail-grid{
+    margin:26px 0; display:grid; grid-template-columns:1fr 1fr; gap:14px;
+    border:1px solid var(--ui-border); border-radius:12px; padding:20px; background:#fafbfe;
+  }
+  .detail-item{ display:flex; flex-direction:column; gap:3px; }
+  .detail-item .d-label{ font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--ui-muted); font-weight:700; }
+  .detail-item .d-value{ font-size:15px; font-weight:700; color:var(--ui-text); }
+  .doc-perks{ margin:26px 0; }
+  .doc-perks h3{ font-size:14px; margin:0 0 10px; color:var(--ui-text); }
+  .doc-perks ul{ margin:0; padding:0; list-style:none; display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .doc-perks li{ font-size:13px; color:#33395a; padding-left:22px; position:relative; line-height:1.4; }
+  .doc-perks li::before{ content:"✓"; position:absolute; left:0; top:0; color:var(--brand-primary); font-weight:700; }
+  .doc-signature{
+    margin-top:36px; display:flex; justify-content:space-between; align-items:flex-end;
+    border-top:1px solid var(--ui-border); padding-top:22px;
+  }
+  .doc-signature .sign-block{ font-size:13px; color:var(--ui-muted); }
+  .doc-signature .sign-name{ font-size:15px; font-weight:700; color:var(--ui-text); margin-bottom:2px; }
+  .doc-footer{ padding:16px 48px; background:var(--ui-bg); text-align:center; font-size:11px; color:var(--ui-muted); }
+
+  @media print{
+    .editor{display:none;}
+    .app{grid-template-columns:1fr;}
+    .preview-wrap{padding:0; max-height:none;}
+    #offer-doc{box-shadow:none; border-radius:0; width:100%;}
+    body{background:#fff;}
+  }
+  @media (max-width:900px){
+    .app{grid-template-columns:1fr;}
+    .editor{max-height:none; border-right:none; border-bottom:1px solid var(--ui-border);}
+    .preview-wrap{max-height:none;}
+    #offer-doc{width:100%;}
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="editor" id="editor">
+    <h1>🎨 Конструктор офферов</h1>
+    <p class="subtitle">Настройте бренд и заполните данные — предпросмотр справа обновится сразу</p>
+
+    <div class="section">
+      <div class="section-title">Брендинг</div>
+
+      <label>Логотип компании</label>
+      <div class="logo-upload">
+        <div class="logo-preview" id="logoPreview"><span>Нет<br>логотипа</span></div>
+        <input type="file" id="logoInput" accept="image/*" style="display:none">
+        <button class="btn" onclick="document.getElementById('logoInput').click()">Загрузить</button>
+        <button class="btn" onclick="removeLogo()">Убрать</button>
+      </div>
+
+      <label>Название компании</label>
+      <input type="text" id="companyName" value="Acme Corp" oninput="update()">
+
+      <label>Слоган / тэглайн</label>
+      <input type="text" id="companyTag" value="Building the future, together" oninput="update()">
+
+      <div class="color-row">
+        <label>Основной цвет</label>
+        <input type="color" id="colorPrimary" value="#3b5bfd" oninput="update()">
+      </div>
+      <div class="color-row">
+        <label>Дополнительный цвет</label>
+        <input type="color" id="colorSecondary" value="#1b2559" oninput="update()">
+      </div>
+      <div class="color-row">
+        <label>Акцентный цвет (бейдж)</label>
+        <input type="color" id="colorAccent" value="#ffb020" oninput="update()">
+      </div>
+
+      <div class="preset-row">
+        <div class="preset" style="background:#3b5bfd" onclick="applyPreset('#3b5bfd','#1b2559','#ffb020')" title="Синий"></div>
+        <div class="preset" style="background:#0fa968" onclick="applyPreset('#0fa968','#0b3d2e','#ffd166')" title="Зелёный"></div>
+        <div class="preset" style="background:#e0403f" onclick="applyPreset('#e0403f','#331111','#ffcb47')" title="Красный"></div>
+        <div class="preset" style="background:#9b51e0" onclick="applyPreset('#9b51e0','#2b1245','#ffb020')" title="Фиолетовый"></div>
+        <div class="preset" style="background:#111827" onclick="applyPreset('#111827','#000000','#f5c542')" title="Чёрный"></div>
+      </div>
+      <p class="hint">Выберите готовую палитру или задайте свои цвета вручную.</p>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Сотрудник и позиция</div>
+      <label>Имя сотрудника</label>
+      <input type="text" id="empName" value="Анна Смирнова" oninput="update()">
+
+      <label>Должность</label>
+      <input type="text" id="empRole" value="Senior Product Designer" oninput="update()">
+
+      <label>Отдел</label>
+      <input type="text" id="empDept" value="Product & Design" oninput="update()">
+    </div>
+
+    <div class="section">
+      <div class="section-title">Условия оффера</div>
+      <div class="row2">
+        <div>
+          <label>Зарплата (в мес.)</label>
+          <input type="text" id="salary" value="250 000 ₽" oninput="update()">
+        </div>
+        <div>
+          <label>Дата начала</label>
+          <input type="date" id="startDate" oninput="update()">
+        </div>
+      </div>
+      <div class="row2">
+        <div>
+          <label>Формат работы</label>
+          <input type="text" id="workFormat" value="Гибрид, 3 дня в офисе" oninput="update()">
+        </div>
+        <div>
+          <label>Испытательный срок</label>
+          <input type="text" id="probation" value="3 месяца" oninput="update()">
+        </div>
+      </div>
+      <label>Действителен до</label>
+      <input type="date" id="validUntil" oninput="update()">
+    </div>
+
+    <div class="section">
+      <div class="section-title">Текст обращения</div>
+      <label>Приветствие</label>
+      <textarea id="greetingText" oninput="update()">Мы рады предложить вам присоединиться к нашей команде! Ниже — детали вашего оффера.</textarea>
+
+      <label>Дополнительный текст (необязательно)</label>
+      <textarea id="extraText" oninput="update()">Мы верим, что ваш опыт и таланты станут отличным дополнением команды. Ждём вашего ответа!</textarea>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Льготы и преимущества</div>
+      <textarea id="perksText" rows="6" oninput="update()">ДМС со дня выхода
+25 дней отпуска
+Гибридный график
+Компенсация обучения
+Опции/бонусы по результатам
+Современное оборудование</textarea>
+      <p class="hint">Каждая строка — отдельный пункт списка льгот.</p>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Подпись</div>
+      <label>Имя подписанта</label>
+      <input type="text" id="signerName" value="Иван Петров" oninput="update()">
+      <label>Должность подписанта</label>
+      <input type="text" id="signerRole" value="Head of People" oninput="update()">
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-primary" onclick="window.print()">🖨️ Сохранить как PDF / Печать</button>
+      <button class="btn btn-full" onclick="downloadHTML()">💾 Скачать как HTML</button>
+    </div>
+  </div>
+
+  <div class="preview-wrap">
+    <div id="offer-doc">
+      <div class="doc-header" id="docHeader">
+        <div class="brand-block">
+          <div class="brand-logo" id="docLogo">🏢</div>
+          <div>
+            <div class="brand-name" id="outCompanyName">Acme Corp</div>
+            <div class="brand-tag" id="outCompanyTag">Building the future, together</div>
+          </div>
+        </div>
+        <div class="doc-label">
+          Персональное предложение<br>
+          <span class="badge" id="outValidUntil">до 01.01.2026</span>
+        </div>
+      </div>
+
+      <div class="doc-body">
+        <div class="doc-greeting">Здравствуйте, <span id="outEmpName">Анна Смирнова</span>!</div>
+        <div class="doc-role" id="outEmpRole">Senior Product Designer · Product &amp; Design</div>
+
+        <div class="doc-text">
+          <p id="outGreetingText">Мы рады предложить вам присоединиться к нашей команде! Ниже — детали вашего оффера.</p>
+        </div>
+
+        <div class="detail-grid">
+          <div class="detail-item">
+            <div class="d-label">Зарплата</div>
+            <div class="d-value" id="outSalary">250 000 ₽</div>
+          </div>
+          <div class="detail-item">
+            <div class="d-label">Дата начала</div>
+            <div class="d-value" id="outStartDate">—</div>
+          </div>
+          <div class="detail-item">
+            <div class="d-label">Формат работы</div>
+            <div class="d-value" id="outWorkFormat">Гибрид, 3 дня в офисе</div>
+          </div>
+          <div class="detail-item">
+            <div class="d-label">Испытательный срок</div>
+            <div class="d-value" id="outProbation">3 месяца</div>
+          </div>
+        </div>
+
+        <div class="doc-perks">
+          <h3>Что вас ждёт</h3>
+          <ul id="outPerks"></ul>
+        </div>
+
+        <div class="doc-text">
+          <p id="outExtraText">Мы верим, что ваш опыт и таланты станут отличным дополнением команды. Ждём вашего ответа!</p>
+        </div>
+
+        <div class="doc-signature">
+          <div class="sign-block">
+            <div class="sign-name" id="outSignerName">Иван Петров</div>
+            <div id="outSignerRole">Head of People</div>
+          </div>
+          <div class="sign-block" id="outCompanyName2" style="text-align:right; font-weight:700;">Acme Corp</div>
+        </div>
+      </div>
+
+      <div class="doc-footer">
+        Этот документ является предварительным офферным письмом и не заменяет трудовой договор.
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let logoDataUrl = null;
+
+function fmtDate(value){
+  if(!value) return '—';
+  const [y,m,d] = value.split('-');
+  return `${d}.${m}.${y}`;
+}
+
+function applyPreset(p, s, a){
+  document.getElementById('colorPrimary').value = p;
+  document.getElementById('colorSecondary').value = s;
+  document.getElementById('colorAccent').value = a;
+  update();
+}
+
+document.getElementById('logoInput').addEventListener('change', function(e){
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev){
+    logoDataUrl = ev.target.result;
+    document.getElementById('logoPreview').innerHTML = `<img src="${logoDataUrl}">`;
+    update();
+  };
+  reader.readAsDataURL(file);
+});
+
+function removeLogo(){
+  logoDataUrl = null;
+  document.getElementById('logoPreview').innerHTML = '<span>Нет<br>логотипа</span>';
+  document.getElementById('logoInput').value = '';
+  update();
+}
+
+function update(){
+  const primary = document.getElementById('colorPrimary').value;
+  const secondary = document.getElementById('colorSecondary').value;
+  const accent = document.getElementById('colorAccent').value;
+  document.documentElement.style.setProperty('--brand-primary', primary);
+  document.documentElement.style.setProperty('--brand-secondary', secondary);
+  document.documentElement.style.setProperty('--brand-accent', accent);
+
+  const companyName = document.getElementById('companyName').value || 'Компания';
+  const companyTag = document.getElementById('companyTag').value || '';
+  document.getElementById('outCompanyName').textContent = companyName;
+  document.getElementById('outCompanyName2').textContent = companyName;
+  document.getElementById('outCompanyTag').textContent = companyTag;
+
+  const logoEl = document.getElementById('docLogo');
+  logoEl.innerHTML = logoDataUrl ? `<img src="${logoDataUrl}">` : '🏢';
+
+  document.getElementById('outEmpName').textContent = document.getElementById('empName').value || '—';
+  const role = document.getElementById('empRole').value || '';
+  const dept = document.getElementById('empDept').value || '';
+  document.getElementById('outEmpRole').textContent = [role, dept].filter(Boolean).join(' · ');
+
+  document.getElementById('outGreetingText').textContent = document.getElementById('greetingText').value;
+  document.getElementById('outExtraText').textContent = document.getElementById('extraText').value;
+
+  document.getElementById('outSalary').textContent = document.getElementById('salary').value || '—';
+  document.getElementById('outStartDate').textContent = fmtDate(document.getElementById('startDate').value);
+  document.getElementById('outWorkFormat').textContent = document.getElementById('workFormat').value || '—';
+  document.getElementById('outProbation').textContent = document.getElementById('probation').value || '—';
+  document.getElementById('outValidUntil').textContent = 'до ' + fmtDate(document.getElementById('validUntil').value);
+
+  const perksLines = document.getElementById('perksText').value.split('\n').map(s=>s.trim()).filter(Boolean);
+  document.getElementById('outPerks').innerHTML = perksLines.map(p=>`<li>${escapeHtml(p)}</li>`).join('');
+
+  document.getElementById('outSignerName').textContent = document.getElementById('signerName').value || '—';
+  document.getElementById('outSignerRole').textContent = document.getElementById('signerRole').value || '';
+}
+
+function escapeHtml(str){
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+function downloadHTML(){
+  const clone = document.documentElement.cloneNode(true);
+  const editor = clone.querySelector('#editor');
+  if(editor) editor.remove();
+  const app = clone.querySelector('.app');
+  if(app) app.style.gridTemplateColumns = '1fr';
+  const htmlStr = '<!DOCTYPE html>\n' + clone.outerHTML;
+  const blob = new Blob([htmlStr], {type:'text/html'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const name = (document.getElementById('empName').value || 'offer').replace(/\s+/g,'_');
+  a.href = url;
+  a.download = `offer_${name}.html`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+(function(){
+  const today = new Date();
+  const start = new Date(today.getTime() + 14*24*3600*1000);
+  const valid = new Date(today.getTime() + 10*24*3600*1000);
+  document.getElementById('startDate').value = start.toISOString().slice(0,10);
+  document.getElementById('validUntil').value = valid.toISOString().slice(0,10);
+  update();
+})();
+</script>
+
+</body>
+</html>
