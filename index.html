@@ -79,6 +79,61 @@
   .preset:hover{box-shadow:0 0 0 2px var(--brand-primary);}
   .hint{ font-size:11.5px; color:var(--ui-muted); margin-top:6px; line-height:1.4; }
 
+  /* --- Валидация --- */
+  .required-mark{ color:#e0403f; margin-left:2px; }
+  .field-error{ border-color:#e0403f !important; background:#fff5f5 !important; }
+  .error-msg{
+    font-size:11.5px; color:#e0403f; margin-top:4px; display:none;
+  }
+  .error-msg.show{ display:block; }
+
+  /* --- Drag & Drop логотипа --- */
+  .logo-preview.drag-over{
+    border-color:var(--brand-primary);
+    background:#eef1ff;
+  }
+  .logo-preview{ transition:.15s; cursor:pointer; }
+
+  /* --- Переключатель шаблонов --- */
+  .template-row{ display:flex; gap:8px; margin-top:8px; }
+  .template-option{
+    flex:1; padding:10px 6px; border:1.5px solid var(--ui-border); border-radius:8px;
+    text-align:center; font-size:12px; font-weight:600; cursor:pointer; background:#fafbfe;
+    transition:.15s;
+  }
+  .template-option:hover{ border-color:var(--brand-primary); }
+  .template-option.active{ border-color:var(--brand-primary); background:#eef1ff; color:var(--brand-primary); }
+
+  /* ---------- Вариант: Компактный ---------- */
+  #offer-doc.tpl-compact .doc-header{ padding:22px 32px; }
+  #offer-doc.tpl-compact .doc-body{ padding:24px 32px 30px; }
+  #offer-doc.tpl-compact .doc-greeting{ font-size:18px; margin-bottom:3px; }
+  #offer-doc.tpl-compact .doc-role{ font-size:12.5px; margin-bottom:16px; }
+  #offer-doc.tpl-compact .doc-text p{ font-size:13px; margin-bottom:10px; }
+  #offer-doc.tpl-compact .detail-grid{ margin:16px 0; padding:14px; gap:10px; }
+  #offer-doc.tpl-compact .doc-perks{ margin:16px 0; }
+  #offer-doc.tpl-compact .doc-perks ul{ grid-template-columns:1fr; gap:6px; }
+  #offer-doc.tpl-compact .doc-signature{ margin-top:22px; padding-top:16px; }
+  #offer-doc.tpl-compact .doc-header .brand-logo{ width:40px; height:40px; }
+  #offer-doc.tpl-compact .doc-header .brand-name{ font-size:16px; }
+
+  /* ---------- Вариант: Премиум ---------- */
+  #offer-doc.tpl-premium{ border:2px solid var(--brand-accent); }
+  #offer-doc.tpl-premium .doc-header{
+    flex-direction:column; text-align:center; padding:46px 48px 32px;
+  }
+  #offer-doc.tpl-premium .doc-header .brand-block{ flex-direction:column; margin-bottom:10px; }
+  #offer-doc.tpl-premium .doc-header .brand-logo{ width:64px; height:64px; margin-bottom:8px; }
+  #offer-doc.tpl-premium .doc-label{ text-align:center; margin-top:10px; }
+  #offer-doc.tpl-premium .doc-greeting{
+    font-family:Georgia,'Times New Roman',serif; font-size:28px; text-align:center;
+  }
+  #offer-doc.tpl-premium .doc-role{ text-align:center; }
+  #offer-doc.tpl-premium .doc-perks h3{ text-align:center; }
+  #offer-doc.tpl-premium .doc-perks ul{ justify-content:center; }
+  #offer-doc.tpl-premium .detail-grid{ border:1.5px solid var(--brand-accent); }
+  #offer-doc.tpl-premium .doc-signature{ justify-content:center; gap:60px; text-align:center; }
+
   .preview-wrap{
     padding:36px; display:flex; justify-content:center; align-items:flex-start;
     overflow-y:auto; max-height:100vh;
@@ -152,6 +207,15 @@
     <p class="subtitle">Настройте бренд и заполните данные — предпросмотр справа обновится сразу</p>
 
     <div class="section">
+      <div class="section-title">Шаблон оффера</div>
+      <div class="template-row" id="templateRow">
+        <div class="template-option active" data-tpl="classic" onclick="selectTemplate('classic')">Классический</div>
+        <div class="template-option" data-tpl="compact" onclick="selectTemplate('compact')">Компактный</div>
+        <div class="template-option" data-tpl="premium" onclick="selectTemplate('premium')">Премиум</div>
+      </div>
+    </div>
+
+    <div class="section">
       <div class="section-title">Брендинг</div>
 
       <label>Логотип компании</label>
@@ -161,9 +225,11 @@
         <button class="btn" onclick="document.getElementById('logoInput').click()">Загрузить</button>
         <button class="btn" onclick="removeLogo()">Убрать</button>
       </div>
+      <p class="hint">Можно перетащить файл изображения прямо в квадрат логотипа</p>
 
-      <label>Название компании</label>
+      <label>Название компании <span class="required-mark">*</span></label>
       <input type="text" id="companyName" value="Acme Corp" oninput="update()">
+      <div class="error-msg" id="err-companyName">Укажите название компании</div>
 
       <label>Слоган / тэглайн</label>
       <input type="text" id="companyTag" value="Building the future, together" oninput="update()">
@@ -193,11 +259,13 @@
 
     <div class="section">
       <div class="section-title">Сотрудник и позиция</div>
-      <label>Имя сотрудника</label>
+      <label>Имя сотрудника <span class="required-mark">*</span></label>
       <input type="text" id="empName" value="Анна Смирнова" oninput="update()">
+      <div class="error-msg" id="err-empName">Укажите имя сотрудника</div>
 
-      <label>Должность</label>
+      <label>Должность <span class="required-mark">*</span></label>
       <input type="text" id="empRole" value="Senior Product Designer" oninput="update()">
+      <div class="error-msg" id="err-empRole">Укажите должность</div>
 
       <label>Отдел</label>
       <input type="text" id="empDept" value="Product & Design" oninput="update()">
@@ -207,12 +275,14 @@
       <div class="section-title">Условия оффера</div>
       <div class="row2">
         <div>
-          <label>Зарплата (в мес.)</label>
+          <label>Зарплата (в мес.) <span class="required-mark">*</span></label>
           <input type="text" id="salary" value="250 000 ₽" oninput="update()">
+          <div class="error-msg" id="err-salary">Укажите зарплату</div>
         </div>
         <div>
-          <label>Дата начала</label>
+          <label>Дата начала <span class="required-mark">*</span></label>
           <input type="date" id="startDate" oninput="update()">
+          <div class="error-msg" id="err-startDate">Укажите дату начала</div>
         </div>
       </div>
       <div class="row2">
@@ -333,6 +403,15 @@
 
 <script>
 let logoDataUrl = null;
+let currentTemplate = 'classic';
+
+function selectTemplate(tpl){
+  currentTemplate = tpl;
+  document.querySelectorAll('.template-option').forEach(el=>{
+    el.classList.toggle('active', el.dataset.tpl === tpl);
+  });
+  update();
+}
 
 function fmtDate(value){
   if(!value) return '—';
@@ -350,6 +429,14 @@ function applyPreset(p, s, a){
 document.getElementById('logoInput').addEventListener('change', function(e){
   const file = e.target.files[0];
   if(!file) return;
+  handleLogoFile(file);
+});
+
+function handleLogoFile(file){
+  if(!file.type.startsWith('image/')){
+    alert('Пожалуйста, выберите файл изображения (PNG, JPG, SVG и т.п.)');
+    return;
+  }
   const reader = new FileReader();
   reader.onload = function(ev){
     logoDataUrl = ev.target.result;
@@ -357,6 +444,29 @@ document.getElementById('logoInput').addEventListener('change', function(e){
     update();
   };
   reader.readAsDataURL(file);
+}
+
+const logoPreviewEl = document.getElementById('logoPreview');
+
+logoPreviewEl.addEventListener('click', function(){
+  document.getElementById('logoInput').click();
+});
+
+logoPreviewEl.addEventListener('dragover', function(e){
+  e.preventDefault();
+  logoPreviewEl.classList.add('drag-over');
+});
+
+logoPreviewEl.addEventListener('dragleave', function(e){
+  e.preventDefault();
+  logoPreviewEl.classList.remove('drag-over');
+});
+
+logoPreviewEl.addEventListener('drop', function(e){
+  e.preventDefault();
+  logoPreviewEl.classList.remove('drag-over');
+  const file = e.dataTransfer.files[0];
+  if(file) handleLogoFile(file);
 });
 
 function removeLogo(){
@@ -367,6 +477,8 @@ function removeLogo(){
 }
 
 function update(){
+  document.getElementById('offer-doc').className = 'tpl-' + currentTemplate;
+
   const primary = document.getElementById('colorPrimary').value;
   const secondary = document.getElementById('colorSecondary').value;
   const accent = document.getElementById('colorAccent').value;
@@ -402,6 +514,28 @@ function update(){
 
   document.getElementById('outSignerName').textContent = document.getElementById('signerName').value || '—';
   document.getElementById('outSignerRole').textContent = document.getElementById('signerRole').value || '';
+
+  validateFields();
+}
+
+const requiredFields = ['companyName', 'empName', 'empRole', 'salary', 'startDate'];
+
+function validateFields(){
+  let allValid = true;
+  requiredFields.forEach(id=>{
+    const field = document.getElementById(id);
+    const errEl = document.getElementById('err-' + id);
+    const isEmpty = !field.value || !field.value.trim();
+    if(isEmpty){
+      field.classList.add('field-error');
+      if(errEl) errEl.classList.add('show');
+      allValid = false;
+    } else {
+      field.classList.remove('field-error');
+      if(errEl) errEl.classList.remove('show');
+    }
+  });
+  return allValid;
 }
 
 function escapeHtml(str){
@@ -428,6 +562,13 @@ function downloadHTML(){
 }
 
 function downloadPDF(){
+  if(!validateFields()){
+    alert('Пожалуйста, заполните все обязательные поля (отмечены *) перед скачиванием.');
+    const firstInvalid = document.querySelector('.field-error');
+    if(firstInvalid) firstInvalid.scrollIntoView({behavior:'smooth', block:'center'});
+    return;
+  }
+
   const btn = document.getElementById('pdfBtn');
   const originalText = btn.textContent;
   btn.textContent = '⏳ Генерация PDF...';
